@@ -16,10 +16,12 @@ import { AuthProvider } from './context/AuthContext';
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement,
 );
+const RootMode = import.meta.env.DEV ? React.Fragment : React.StrictMode;
+
 root.render(
-  <React.StrictMode>
+  <RootMode>
     <AuthProvider>
       <App />
     </AuthProvider>
-  </React.StrictMode>,
+  </RootMode>,
 );
