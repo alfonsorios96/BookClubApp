@@ -16,8 +16,9 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
-      # Vite: baked at build time; read with import.meta.env.VITE_API_BASE_URL
-      VITE_API_BASE_URL: https://api.yourdomain.com
+      # Vite env baked at build time.
+      # Prefer repository/environment variable; fallback to secret.
+      VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL != '' && vars.VITE_API_BASE_URL || secrets.VITE_API_BASE_URL }}
 
     steps:
       - uses: actions/checkout@v4
@@ -37,6 +38,13 @@ jobs:
       - name: Install deps
         run: npm ci
         working-directory: book-club-app
+
+      - name: Ensure VITE_API_BASE_URL is set
+        run: |
+          if [ -z "${VITE_API_BASE_URL}" ]; then
+            echo "::error::VITE_API_BASE_URL is not set. Add it as an environment variable or secret in GitHub."
+            exit 1
+          fi
 
       - name: Build (Vite -> ./dist)
         run: npm run build

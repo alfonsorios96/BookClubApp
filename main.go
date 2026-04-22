@@ -7,8 +7,10 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 
+	docs "github.com/SamaraRuizSandoval/BookClubApp/docs"
 	_ "github.com/SamaraRuizSandoval/BookClubApp/internal/api"
 	"github.com/SamaraRuizSandoval/BookClubApp/internal/app"
 	"github.com/SamaraRuizSandoval/BookClubApp/internal/routes"
@@ -26,8 +28,8 @@ import (
 // @license.name  Apache 2.0
 // @license.url   http://www.apache.org/licenses/LICENSE-2.0.html
 
-// @schemes        https
-// @host      bookclub-backend.redwater-26f8bbd2.centralus.azurecontainerapps.io
+// @schemes        http
+// @host      localhost:5000
 // @BasePath  /
 
 // @securityDefinitions.apikey BearerAuth
@@ -51,6 +53,31 @@ func main() {
 			port = parsed
 		}
 	}
+
+	swaggerHost := os.Getenv("SWAGGER_HOST")
+	if swaggerHost == "" {
+		swaggerHost = fmt.Sprintf("localhost:%d", port)
+	}
+
+	schemesEnv := os.Getenv("SWAGGER_SCHEMES")
+	schemes := []string{"http"}
+	if schemesEnv != "" {
+		parsedSchemes := strings.Split(schemesEnv, ",")
+		cleanSchemes := make([]string, 0, len(parsedSchemes))
+		for _, s := range parsedSchemes {
+			trimmed := strings.TrimSpace(s)
+			if trimmed != "" {
+				cleanSchemes = append(cleanSchemes, trimmed)
+			}
+		}
+		if len(cleanSchemes) > 0 {
+			schemes = cleanSchemes
+		}
+	}
+
+	docs.SwaggerInfo.Host = swaggerHost
+	docs.SwaggerInfo.Schemes = schemes
+	docs.SwaggerInfo.BasePath = "/"
 
 	app, err := app.NewApplication()
 	if err != nil {

@@ -2,8 +2,8 @@
 
 A web application to manage, share, and comment your favorite books. The goal is to create a space where you can interact and express your ideas and though as you go through the chapters of the books you are reading. 
 
-Our link to the backend API documentation
-https://bookclub-backend.redwater-26f8bbd2.centralus.azurecontainerapps.io/swagger/index.html
+- Backend: Go + Gin + PostgreSQL
+- Frontend: React + Vite (inside `book-club-app/`)
 
 ---
 
@@ -54,49 +54,39 @@ The backend uses environment variables for configuration such as database creden
 
 For local development, create a .env file in the root of the project.
 
-```DB_HOST=
-DB_USER=
-DB_PASSWORD=
-DB_NAME=
-DB_PORT=5432
-DB_SSLMODE=require
-ALLOWED_ORIGINS=
-GOOGLE_BOOKS_API_KEY=
-PORT=5000
-```
-
-## ⚡ Getting Started
-
-### 1. Frontend setup (React)
 ```bash
-cd book-club-app
-npm install
-npm start
+cp .env.example .env
 ```
 
 ### 2. Backend setup (Go)
 #### 🐳 Run the backend
 
-Use the following command to install the dependencies and run the backend:
+- `DB_*`: database connection used by backend and compose
+- `ALLOWED_ORIGINS`: local frontend origins (default includes Vite and CRA ports)
+- `PORT`: backend port (default `5000`)
+- `SWAGGER_HOST` and `SWAGGER_SCHEMES`: runtime Swagger host/scheme values
+
+### 2) Start backend + database (Docker)
 
 ```bash
 docker compose up --build
 ```
 
+Health check:
 
-You can verify that the backend is running by navigating to:
-http://localhost:5000/health
+- [http://localhost:5000/health](http://localhost:5000/health)
 
-The internal API documentation can be found using the following link:
-http://localhost:5000/swagger/index.html
+Swagger:
 
+- [http://localhost:5000/swagger/index.html](http://localhost:5000/swagger/index.html)
 
-### 3. Building for Web
-To create a production-ready web build of the frontend:
+### 3) Configure and start frontend
 
 ```bash
 cd book-club-app
-npm run build
+cp .env.example .env
+npm install
+npm run dev
 ```
 
 ### Running as a Mobile App (Capacitor)
@@ -122,8 +112,7 @@ Whenever you change the frontend:
 
 ```bash
 cd book-club-app
-npm run build      # rebuild frontend
-npx cap copy       # copy build into native projects
+npm run build
 ```
 
 Opening native projects
@@ -132,4 +121,8 @@ npx cap open ios     # opens in Xcode (Mac only)
 npx cap open android # opens in Android Studio
 ```
 
-From there you can run on simulators or devices.
+## Notes
+
+- Run npm commands for the frontend only inside `book-club-app/`.
+- `GOOGLE_BOOKS_API_KEY` is required to use Google Books search endpoints.
+- Database schema reference: [dbdiagram](https://dbdiagram.io/d/BookClub-68bc7d4961a46d388ec627de)
